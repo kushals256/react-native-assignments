@@ -42,3 +42,19 @@ npx expo lint         # lint
 | Search preview + Clear | Data-driven category grid |
 | --- | --- |
 | <img src="docs/screenshots/a2-search-preview.png" width="250" /> | <img src="docs/screenshots/a2-category-grid.png" width="250" /> |
+
+### Assignment 3 — Stack + Tabs + dynamic category screen (`assignment-3`)
+- `src/app/_layout.tsx` is the root **Stack**; `(tabs)/_layout.tsx` keeps the native tab navigator
+  (Home / Explore). The category screen is registered on the root Stack so it opens *over* the tabs.
+- One dynamic route: `src/app/category/[id].tsx` (no per-category screen files).
+- Home uses `useRouter()` and calls
+  `router.push({ pathname: '/category/[id]', params: { id: category.id } })` inside the card's press callback.
+- The category screen reads `id` with typed `useLocalSearchParams<{ id: string }>()` and looks it up with
+  `categories.find((item) => item.id === id)`.
+- Header title: `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`.
+- Unknown ids (e.g. `/category/999`) show **Category not found** with a *Back to Home* button
+  (uses `router.back()`, or `router.replace('/')` if the screen was opened directly from a link).
+
+| Category detail (`/category/bottles`) | Invalid id (`/category/999`) |
+| --- | --- |
+| <img src="docs/screenshots/a3-category-detail.png" width="250" /> | <img src="docs/screenshots/a3-category-not-found.png" width="250" /> |

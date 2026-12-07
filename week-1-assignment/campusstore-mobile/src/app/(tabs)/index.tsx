@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
@@ -7,6 +8,8 @@ import { colors } from '@/constants/colors';
 import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   // Controlled search input
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
@@ -15,9 +18,9 @@ export default function HomeScreen() {
     setSearchQuery('');
   };
 
-  // Navigation comes in Assignment 3; show an Alert for now
+  // Open the single dynamic category screen with the tapped category's id
   const handleCategoryPress = (category: Category) => {
-    Alert.alert(category.name, `Browsing ${category.name} is coming in the next milestone.`);
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (
