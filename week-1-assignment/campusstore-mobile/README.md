@@ -1,0 +1,29 @@
+# CampusStore 📚
+
+A mobile campus-essentials **browsing** app built with Expo + React Native + TypeScript + Expo Router.
+Students can explore stationery, snacks, study gear, bottles and room essentials available at the
+campus store counter. This is a browsing interface only — there is no checkout, cart or login.
+
+## Run it
+
+```bash
+npm install
+npx expo start        # scan the QR code with Expo Go, or press i / a / w
+npx tsc --noEmit      # typecheck
+npx expo lint         # lint
+```
+
+## Milestone log
+
+### Assignment 1 — Static home shell (`assignment-1`)
+- Home screen wrapped in `SafeAreaView` (top edge) with a cream "notebook paper" background.
+- Navy header with app name **CampusStore**, tagline *"Ready for your next class"*, an **Open** badge
+  (row built with `flexDirection: 'row'` + `justifyContent: 'space-between'`) and a pick-up location row.
+- Uncontrolled search `TextInput` with an informative placeholder.
+- `ScrollView` with a **Shop by Category** title, intro text and two info notes.
+- All styles in `StyleSheet.create`; every string is inside `<Text>`.
+- Explore tab with store hours and pick-up counter info.
+
+| Home (iPhone 14) | Small phone (320 × 568) |
+| --- | --- |
+| <img src="docs/screenshots/a1-home.png" width="250" /> | <img src="docs/screenshots/a1-small-phone.png" width="250" /> |
