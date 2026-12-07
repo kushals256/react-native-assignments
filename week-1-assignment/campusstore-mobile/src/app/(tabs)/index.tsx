@@ -1,9 +1,25 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { colors } from '@/constants/colors';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  // Controlled search input
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const clearSearch = () => {
+    setSearchQuery('');
+  };
+
+  // Navigation comes in Assignment 3; show an Alert for now
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, `Browsing ${category.name} is coming in the next milestone.`);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* HEADER */}
@@ -25,16 +41,34 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* SEARCH (uncontrolled in A1) */}
+      {/* SEARCH (controlled) */}
       <View style={styles.searchSection}>
         <View style={styles.searchBox}>
           <TextInput
             style={styles.searchInput}
             placeholder="Search notebooks, snacks, bottles..."
             placeholderTextColor={colors.muted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
             returnKeyType="search"
           />
+
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={clearSearch}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          )}
         </View>
+
+        {trimmedQuery.length > 0 && (
+          <Text style={styles.searchPreview}>
+            Searching for: <Text style={styles.searchPreviewBold}>{trimmedQuery}</Text>
+          </Text>
+        )}
       </View>
 
       {/* SCROLLABLE CONTENT */}
@@ -45,11 +79,12 @@ export default function HomeScreen() {
           and small things that make a hostel room feel like home.
         </Text>
 
-        <View style={styles.noteCard}>
-          <Text style={styles.noteTitle}>Browse campus essentials</Text>
-          <Text style={styles.noteText}>
-            Category cards and search filtering will be added in upcoming milestones.
-          </Text>
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <View key={category.id} style={styles.gridItem}>
+              <CategoryCard category={category} onPress={handleCategoryPress} />
+            </View>
+          ))}
         </View>
 
         <View style={styles.noteCard}>
@@ -148,6 +183,38 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     color: colors.ink,
+  },
+  clearButton: {
+    backgroundColor: colors.marigoldSoft,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  clearText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.ink,
+  },
+  searchPreview: {
+    fontSize: 14,
+    color: colors.inkSoft,
+    marginTop: 8,
+  },
+  searchPreviewBold: {
+    fontWeight: '700',
+    color: colors.ink,
+  },
+
+  // Category grid (2 columns using flexWrap)
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 14,
+    marginBottom: 18,
+  },
+  gridItem: {
+    width: '48%',
   },
 
   // Content

@@ -27,3 +27,18 @@ npx expo lint         # lint
 | Home (iPhone 14) | Small phone (320 × 568) |
 | --- | --- |
 | <img src="docs/screenshots/a1-home.png" width="250" /> | <img src="docs/screenshots/a1-small-phone.png" width="250" /> |
+
+### Assignment 2 — Controlled search + reusable category grid (`assignment-2`)
+- `searchQuery` state with `useState`; the `TextInput` is controlled through `value` + `onChangeText`.
+- A **Clear** `Pressable` appears only when the input is non-empty.
+- When `searchQuery.trim()` is non-empty a *"Searching for: …"* preview is shown (no filtering yet).
+- `src/data/categories.ts` exports the `Category` type and a typed `Category[]` with 5 campus categories.
+- `src/components/CategoryCard.tsx` takes `category: Category` and `onPress: (category: Category) => void`,
+  renders the image + name inside an accessible `Pressable`, and falls back to the category's first
+  letter if the image cannot load.
+- Home renders `categories.map(...)` with `key={category.id}` into a 2-column `flexWrap` grid.
+- Tapping a card shows an `Alert` with that category's name.
+
+| Search preview + Clear | Data-driven category grid |
+| --- | --- |
+| <img src="docs/screenshots/a2-search-preview.png" width="250" /> | <img src="docs/screenshots/a2-category-grid.png" width="250" /> |
