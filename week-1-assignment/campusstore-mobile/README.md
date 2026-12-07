@@ -58,3 +58,19 @@ npx expo lint         # lint
 | Category detail (`/category/bottles`) | Invalid id (`/category/999`) |
 | --- | --- |
 | <img src="docs/screenshots/a3-category-detail.png" width="250" /> | <img src="docs/screenshots/a3-category-not-found.png" width="250" /> |
+
+### Assignment 4 — Typed products + filtering + reusable ProductCard (`assignment-4`)
+- `src/data/products.ts` exports the `Product` type
+  (`id, categoryId, name, price: number, quantity, image`) and 18 campus products — 3–4 in each of the
+  5 categories. Every `categoryId` matches a real `Category.id`.
+- `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`;
+  it shows the image, the name (max 2 lines), pack size, `₹` price and an **ADD** `Pressable`.
+- The category screen uses `products.filter((product) => product.categoryId === id)` and renders the
+  result with `ScrollView` + `map` (`key={product.id}`) in a 2-column grid, with an item count.
+- **ADD** shows a product-specific `Alert` ("… can't be added yet — the cart is coming soon!").
+  No cart state, counters or storage.
+- Unknown category handling from A3 is unchanged.
+
+| Stationery products | Snacks products |
+| --- | --- |
+| <img src="docs/screenshots/a4-stationery-products.png" width="250" /> | <img src="docs/screenshots/a4-snacks-products.png" width="250" /> |
