@@ -13,6 +13,111 @@ npx tsc --noEmit      # typecheck
 npx expo lint         # lint
 ```
 
+## Screenshots (final — Assignment 5)
+
+| Home + search preview | Product catalog (FlatList, 2 columns) | Valid but empty category | Invalid category id |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/a5-home-final.png" width="200" /> | <img src="docs/screenshots/a5-flatlist-study-gear.png" width="200" /> | <img src="docs/screenshots/a5-empty-category.png" width="200" /> | <img src="docs/screenshots/a5-category-not-found.png" width="200" /> |
+
+> Screenshots were captured from the running app (Expo web build) at iPhone 14 size (390 × 844 @3x).
+> `Alert` pop-ups only appear on iOS/Android — React Native Web does not implement `Alert`.
+
+## Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  ── native tab navigator (src/app/(tabs)/_layout.tsx)
+│   ├── Home      /          search preview + category grid
+│   └── Explore   /explore   store hours & pick-up info
+└── category/[id]            pushed on top of the tabs, has a back button
+        Home → tap a CategoryCard → router.push({ pathname: '/category/[id]', params: { id } })
+        ├── valid id, has products  → 2-column FlatList of ProductCards (ADD → Alert)
+        ├── valid id, no products   → ListEmptyComponent ("This shelf is empty right now")
+        └── unknown id (/category/999) → separate "Category not found" view
+        Back (header arrow / button) → Home
+```
+
+## Folder tree
+
+```text
+src/
+  app/
+    _layout.tsx            # root Stack
+    (tabs)/
+      _layout.tsx          # tab navigator (Home / Explore)
+      index.tsx            # Home: header, controlled search, category grid
+      explore.tsx          # Explore: store info
+    category/
+      [id].tsx             # ONE dynamic screen for every category
+  components/
+    app-tabs.tsx           # NativeTabs (iOS / Android)
+    app-tabs.web.tsx       # simple bottom tab bar for the web preview
+    CategoryCard.tsx       # reusable card: category + onPress
+    ProductCard.tsx        # reusable card: product + onAdd
+  constants/
+    colors.ts              # CampusStore palette
+  data/
+    categories.ts          # Category type + 6 categories
+    products.ts            # Product type + 18 products
+docs/screenshots/          # milestone screenshots
+```
+
+## TypeScript models
+
+```ts
+// src/data/categories.ts
+export type Category = {
+  id: string;     // e.g. 'stationery' — used in the route /category/[id]
+  name: string;
+  image: string;
+};
+
+// src/data/products.ts
+export type Product = {
+  id: string;
+  categoryId: string; // points at Category.id (the relationship)
+  name: string;
+  price: number;      // numeric; '₹' is added in ProductCard
+  quantity: string;   // pack size, e.g. 'Pack of 3', '750 ml'
+  image: string;
+};
+```
+
+Callback props are typed too: `onPress: (category: Category) => void` and
+`onAdd: (product: Product) => void`.
+
+## Catalog
+
+| Category (`id`) | Products |
+| --- | --- |
+| Stationery (`stationery`) | 4 |
+| Snacks & Munchies (`snacks`) | 4 |
+| Study Gear (`study-gear`) | 4 |
+| Bottles & Mugs (`bottles`) | 3 |
+| Room Essentials (`room`) | 3 |
+| Used Books & Notes (`books`) | 0 — real category, out of stock (shows the empty state) |
+
+## Test scenarios
+
+| # | Scenario | Steps | Expected | Result |
+| --- | --- | --- | --- | --- |
+| 1 | App launch | Open the app | Home shows header, search, *Shop by Category* grid; tabs visible | ✅ |
+| 2 | Controlled search | Type `  water bottle ` | *Searching for: water bottle* (trimmed); **Clear** visible | ✅ |
+| 3 | Whitespace only | Type spaces only | **Clear** visible, no preview | ✅ |
+| 4 | Clear | Tap **Clear** | Input empty, preview and Clear hidden | ✅ |
+| 5 | Category routing | Tap each of the 6 cards | `/category/<id>` opens with the right title and only that category's products | ✅ |
+| 6 | Filtering | Open Bottles & Mugs | Exactly 3 products, none from other categories | ✅ |
+| 7 | Two-column grid | Open any stocked category | 2 cards per row, header shows title + item count | ✅ |
+| 8 | ADD placeholder | Tap ADD on *Wireless Mouse* | Alert: "Wireless Mouse can't be added yet — the cart is coming soon!" (no cart state) | ✅ (native) |
+| 9 | Valid empty category | Open *Used Books & Notes* | "This shelf is empty right now" (ListEmptyComponent) | ✅ |
+| 10 | Invalid id | Open `/category/999` | Different "Category not found" view, no crash | ✅ |
+| 11 | Back | Header back arrow / *Back to Home* | Returns to Home | ✅ |
+| 12 | Tabs | Tap Explore, then Home | Tabs switch; category screen opens over the tabs | ✅ |
+| 13 | Small phone | 320 × 568 viewport | Text wraps, content scrolls, nothing cut off | ✅ |
+| 14 | Image failure | No network | Cards show a text fallback instead of a broken image | ✅ |
+
+`npx tsc --noEmit` and `npx expo lint` pass with no errors.
+
 ## Milestone log
 
 ### Assignment 1 — Static home shell (`assignment-1`)
@@ -74,3 +179,17 @@ npx expo lint         # lint
 | Stationery products | Snacks products |
 | --- | --- |
 | <img src="docs/screenshots/a4-stationery-products.png" width="250" /> | <img src="docs/screenshots/a4-snacks-products.png" width="250" /> |
+
+### Assignment 5 — FlatList catalog + empty/invalid states + polish (`assignment-5`)
+- The category screen's `ScrollView` + `map` was replaced by a `FlatList`:
+  `data={categoryProducts}`, `renderItem={({ item }) => <ProductCard … />}`,
+  `keyExtractor={(item) => item.id}`, `numColumns={2}`, `columnWrapperStyle` for even spacing.
+- `ListHeaderComponent` shows the category eyebrow, title and item count.
+- New category **Used Books & Notes** (`books`) has no products, so its `ListEmptyComponent`
+  ("This shelf is empty right now") can be verified without temporary code changes.
+- Unknown ids return early with a **different** "Category not found" view (red `?` badge + Back to Home).
+- ADD still only shows the product-specific Alert. A1–A4 behaviour re-tested (see *Test scenarios*).
+
+| FlatList (Study Gear) | Empty category | Not found |
+| --- | --- | --- |
+| <img src="docs/screenshots/a5-flatlist-study-gear.png" width="220" /> | <img src="docs/screenshots/a5-empty-category.png" width="220" /> | <img src="docs/screenshots/a5-category-not-found.png" width="220" /> |

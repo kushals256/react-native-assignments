@@ -30,4 +30,10 @@ export const categories: Category[] = [
     name: 'Room Essentials',
     image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=400',
   },
+  {
+    // Real category with no stock right now (restocked after exams) -> shows the FlatList empty state
+    id: 'books',
+    name: 'Used Books & Notes',
+    image: 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=400',
+  },
 ];
