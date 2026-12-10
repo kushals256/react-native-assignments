@@ -286,10 +286,20 @@ These steps need the Supabase dashboard (owner access), which the publishable ke
   behind (still 6 categories / 15 products) and RLS is on for both tables.
 
   <img src="docs/screenshots/a6-constraint-tests.png" width="600" />
-- [ ] **A7:** add one row manually in Table Editor (for example a 4th product in an existing category)
-  and screenshot it. Run the targeted image update at the end of `queries.sql` and paste the
-  after-value into `database/evidence/a7-query-results.md`.
-- [ ] **A9:** rename a category in Table Editor, reopen Home and confirm the new name appears with no
-  source change. Then rename it back.
-- [ ] **A10:** change one product's price, reopen its category and confirm the new price. Insert a
-  product and confirm it appears and the header count goes up. Restore or delete it afterwards.
+- [ ] **A7 (manual):** add one row in Table Editor and take a screenshot. A script insert doesn't count
+  here, because the brief asks for a manual insertion.
+- [x] **A7 targeted update:** product 1's image was changed from `w=800` to `w=900`. Exactly one row
+  changed; see `database/evidence/a7-query-results.md`.
+- [x] **A9 live category edit:** category 4 was renamed in the database, and Home showed the new name
+  after reopening, with no source edit. The name was restored afterwards.
+- [x] **A10 live product edit:** Smooth Gel Pens was changed from ₹60 to ₹65, and the Stationery screen
+  showed ₹65 after reopening. The price was restored afterwards.
+- [x] **A10 new product:** "USB-C Hub" was inserted into Study Gear, and the screen showed it with the
+  count at 4 items. The row was deleted afterwards, so the catalogue is back to 15 products.
+
+| A9 category renamed in DB | A10 price changed in DB | A10 product inserted in DB |
+| --- | --- | --- |
+| <img src="docs/screenshots/a9-live-category-rename.png" width="190" /> | <img src="docs/screenshots/a10-live-price-update.png" width="190" /> | <img src="docs/screenshots/a10-live-new-product.png" width="190" /> |
+
+Database writes for these tests used the project owner's secret key from an ignored local file
+(`.env.admin`). That key is never used by the app and is not committed.

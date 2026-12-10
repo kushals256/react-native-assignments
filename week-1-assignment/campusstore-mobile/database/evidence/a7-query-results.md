@@ -120,12 +120,13 @@ The `WHERE` clause matches exactly one row: the `name` filter plus the Stationer
 |---|---|---|
 | 1 | A5 Spiral Notebook | `https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=800` |
 
-**After the update:** run the three statements at the end of `queries.sql` in the SQL Editor, then
-record the result below. Expect `UPDATE 1`, and expect only the `w=800` → `w=900` part of the image URL to change.
+**Update** (run 2026-12-10 with the project owner's access, not the guest key): 1 row changed.
+
+**After the update (result of the verification SELECT):**
 
 | id | name | image |
 |---|---|---|
-| 1 | A5 Spiral Notebook | _paste the result of the verification SELECT here_ |
+| 1 | A5 Spiral Notebook | `https://images.unsplash.com/photo-1531346878377-a5be20888e57?w=900` |
 
-To confirm no other row changed: `select count(*) from public.products where image like '%w=900';` → `1`.
-
+**Only the intended row changed:** `select id, name from public.products where image like '%w=900';`
+returns one row (`1 | A5 Spiral Notebook`). Its name, quantity, price and category_id are unchanged.
