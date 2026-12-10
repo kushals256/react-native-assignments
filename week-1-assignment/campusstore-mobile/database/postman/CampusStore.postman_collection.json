@@ -1,0 +1,16 @@
+{
+  "info": {"name": "CampusStore read-only Data API checks", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [
+    {"key": "baseUrl", "value": "https://YOUR-PROJECT-REF.supabase.co/rest/v1"},
+    {"key": "publishableKey", "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"},
+    {"key": "categoryId", "value": "1"},
+    {"key": "productId", "value": "1"}
+  ],
+  "item": [
+    {"name": "GET categories", "request": {"method": "GET", "header": [{"key": "apikey", "value": "{{publishableKey}}"}], "url": "{{baseUrl}}/category?select=id,name,image,created_at&order=name.asc"}},
+    {"name": "GET products", "request": {"method": "GET", "header": [{"key": "apikey", "value": "{{publishableKey}}"}], "url": "{{baseUrl}}/products?select=id,name,image,quantity,price,category_id&order=name.asc"}},
+    {"name": "GET products for category", "request": {"method": "GET", "header": [{"key": "apikey", "value": "{{publishableKey}}"}], "url": "{{baseUrl}}/products?select=*&category_id=eq.{{categoryId}}&order=name.asc"}},
+    {"name": "GET sorted products below ₹100", "request": {"method": "GET", "header": [{"key": "apikey", "value": "{{publishableKey}}"}], "url": "{{baseUrl}}/products?select=*&price=lt.100&order=price.asc"}},
+    {"name": "PATCH guest write must be denied", "request": {"method": "PATCH", "header": [{"key": "apikey", "value": "{{publishableKey}}"}, {"key": "Content-Type", "value": "application/json"}, {"key": "Prefer", "value": "return=representation"}], "body": {"mode": "raw", "raw": "{\"price\":0}"}, "url": "{{baseUrl}}/products?id=eq.{{productId}}"}, "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('guest write is denied', function () { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });"]}}]}
+  ]
+}
