@@ -282,7 +282,10 @@ load, the card shows a "No image" fallback instead of breaking the layout.
 
 These steps need the Supabase dashboard (owner access), which the publishable key cannot do by design:
 
-- [ ] **A6:** run `database/constraint-tests.sql` and screenshot the PASS rows.
+- [x] **A6:** ran `database/constraint-tests.sql` on 2026-12-10. All 7 tests passed, nothing was left
+  behind (still 6 categories / 15 products) and RLS is on for both tables.
+
+  <img src="docs/screenshots/a6-constraint-tests.png" width="600" />
 - [ ] **A7:** add one row manually in Table Editor (for example a 4th product in an existing category)
   and screenshot it. Run the targeted image update at the end of `queries.sql` and paste the
   after-value into `database/evidence/a7-query-results.md`.

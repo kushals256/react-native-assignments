@@ -17,9 +17,13 @@ begin
     insert into public.products (category_id, name, image, quantity, price)
     values (v_category_id, 'Constraint Test Pencil', 'https://example.com/pencil.png', '1 pc', 5)
     returning id into v_new_id;
-    insert into constraint_test_results values ('generated id', 'PASS', 'new id = ' || v_new_id);
     raise exception 'rollback test row';
-  exception when raise_exception then null;
+  exception when raise_exception then
+    -- Record the result after the rollback; plpgsql variables survive it, table rows do not.
+    insert into constraint_test_results values (
+      'generated id',
+      case when v_new_id is not null then 'PASS' else 'FAIL' end,
+      'new id = ' || coalesce(v_new_id::text, 'none') || ' (test row rolled back)');
   end;
 
   -- 2. Negative price is rejected
@@ -78,9 +82,13 @@ begin
   end;
 end $$;
 
--- Results, plus a check that the catalogue is untouched and RLS is still enabled.
-select * from constraint_test_results;
-select (select count(*) from public.category) as categories,
-       (select count(*) from public.products) as products;
-select relname as table_name, relrowsecurity as rls_enabled
+-- One result table (the SQL Editor only shows the last result): the test outcomes, a check that
+-- the catalogue is untouched, and a check that RLS is still enabled.
+select test, outcome, detail from constraint_test_results
+union all
+select 'catalogue untouched', 'INFO',
+       (select count(*) from public.category) || ' categories, ' ||
+       (select count(*) from public.products) || ' products'
+union all
+select 'RLS enabled on ' || relname, case when relrowsecurity then 'PASS' else 'FAIL' end, ''
 from pg_class where oid in ('public.category'::regclass, 'public.products'::regclass);
