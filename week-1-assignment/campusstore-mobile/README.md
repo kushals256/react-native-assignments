@@ -6,6 +6,8 @@ campus store counter. This is a browsing interface only — there is no checkout
 
 ## Run it
 
+For the live catalogue, copy `.env.example` to `.env` and set your Supabase project URL and publishable key before starting Expo. The app shows a setup message if these are missing.
+
 ```bash
 npm install
 npx expo start        # scan the QR code with Expo Go, or press i / a / w
@@ -56,10 +58,13 @@ src/
     ProductCard.tsx        # reusable card: product + onAdd
   constants/
     colors.ts              # CampusStore palette
-  data/
-    categories.ts          # Category type + 6 categories
-    products.ts            # Product type + 18 products
-docs/screenshots/          # milestone screenshots
+  types/
+    category.ts            # normalized database Category model
+    product.ts             # normalized database Product model
+  utils/
+    supabase.ts            # configured client + missing-config message
+database/                  # schema, seed, query exercises, permissions
+docs/screenshots/          # historical A1–A5 screenshots
 ```
 
 ## TypeScript models
@@ -193,3 +198,46 @@ Callback props are typed too: `onPress: (category: Category) => void` and
 | FlatList (Study Gear) | Empty category | Not found |
 | --- | --- | --- |
 | <img src="docs/screenshots/a5-flatlist-study-gear.png" width="220" /> | <img src="docs/screenshots/a5-empty-category.png" width="220" /> | <img src="docs/screenshots/a5-category-not-found.png" width="220" /> |
+
+## Week 3 — Supabase live catalogue (Assignments 6–10)
+
+The current app reads categories and products from a Supabase PostgreSQL project. It retains the
+CampusStore screens, category navigation, product cards and product-specific ADD alert. There is no
+cart, authentication or write path in the app.
+
+### Supabase setup
+
+1. Create your own Supabase development project and open its SQL Editor.
+2. Run `database/schema.sql`, then `database/seed.sql`, then `database/permissions.sql` once each.
+   The schema creates `category` and `products`; each product's `category_id` references the
+   generated `category.id`, so one category can own many products. Price is numeric and nonnegative.
+3. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_SUPABASE_URL` and
+   `EXPO_PUBLIC_SUPABASE_KEY` using the project URL and **publishable** key from your project.
+   The publishable key is intended for client apps; never use a database password or secret/service
+   role key here. Restart Expo after changing environment variables.
+4. Run `database/queries.sql` individually to review the query exercises. It includes a targeted
+   image update; inspect its WHERE clause and row before running it.
+5. Import `database/postman/CampusStore.postman_collection.json` and set its local variables. Use
+   the publishable key only. Verify the GET requests and that the PATCH request is denied. Keep the
+   key out of exported collections and screenshots.
+
+The app displays separate loading, configuration/request error, empty catalogue, valid empty shelf,
+and unknown category states. IDs returned by PostgreSQL are converted to strings for Expo Router;
+price is converted to a JavaScript number. Category details and filtered products load together when
+the route changes. A layout-only spacer keeps the last row aligned when the product count is odd.
+
+### Week 3 checks and evidence
+
+| Check | Expected result |
+| --- | --- |
+| `npx tsc --noEmit` | TypeScript passes |
+| `npx expo lint` | Lint passes |
+| Home after configuring Supabase | Categories reflect current database rows |
+| Category route | Product list matches that category's `category_id` |
+| Empty and unknown routes | Distinct empty-shelf and not-found views |
+| Postman guest PATCH | Denied by table privileges; stored price stays unchanged |
+
+No project credentials were available in this checkout, so database provisioning, live API requests,
+redacted Postman responses, Week 3 screenshots and device demo still need to be captured against your
+own Supabase project. The existing `docs/screenshots/` are the Assignment 1–5 evidence and remain
+historical. External Unsplash images require network access and show the card fallback when unavailable.

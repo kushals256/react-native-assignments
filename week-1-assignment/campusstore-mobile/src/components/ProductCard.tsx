@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/colors';
-import type { Product } from '@/data/products';
+import type { Product } from '@/types/product';
 
 type ProductCardProps = {
   product: Product;
@@ -35,7 +35,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
       <Text style={styles.quantity}>{product.quantity}</Text>
 
       <View style={styles.footer}>
-        <Text style={styles.price}>₹{product.price}</Text>
+        <Text style={styles.price}>₹{product.price.toLocaleString('en-IN')}</Text>
 
         <Pressable
           style={({ pressed }) => [styles.addButton, pressed && styles.addButtonPressed]}
