@@ -61,10 +61,18 @@ src/
   types/
     category.ts            # normalized database Category model
     product.ts             # normalized database Product model
-  utils/
-    supabase.ts            # configured client + missing-config message
-database/                  # schema, seed, query exercises, permissions
-docs/screenshots/          # historical A1–A5 screenshots
+utils/
+  supabase.ts              # configured client + missing-config message (project root)
+database/
+  schema.sql               # A6 tables, constraints, RLS
+  constraint-tests.sql     # A6 controlled tests (rolled back, leaves no rows)
+  seed.sql                 # A7 campus catalogue (re-runnable, no duplicates)
+  queries.sql              # A7 query exercises
+  permissions.sql          # A8 grants + SELECT policies + verification
+  postman/                 # A8 Postman collection (no keys)
+  evidence/                # A7 query results, A8 redacted API evidence
+docs/screenshots/          # A1–A5 and A9–A10 screenshots
+.env.example               # blank EXPO_PUBLIC_SUPABASE_URL / _KEY
 ```
 
 ## TypeScript models
@@ -226,6 +234,29 @@ and unknown category states. IDs returned by PostgreSQL are converted to strings
 price is converted to a JavaScript number. Category details and filtered products load together when
 the route changes. A layout-only spacer keeps the last row aligned when the product count is odd.
 
+### Week 3 screenshots (live Supabase data, 390 × 844 phone viewport)
+
+| A9 Home — live categories | A9 search preview | A10 Stationery (odd count) | A10 Study Gear |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/a9-home-live-categories.png" width="190" /> | <img src="docs/screenshots/a9-search-preview.png" width="190" /> | <img src="docs/screenshots/a10-stationery-odd-grid.png" width="190" /> | <img src="docs/screenshots/a10-study-gear-live.png" width="190" /> |
+
+| A10 valid empty category (id 6) | A10 unknown category (id 999) |
+| --- | --- |
+| <img src="docs/screenshots/a10-empty-category.png" width="190" /> | <img src="docs/screenshots/a10-category-not-found.png" width="190" /> |
+
+The Stationery screen has 3 products. The layout-only spacer keeps the third card at half width, and
+the header count (3) does not include the spacer. The empty-shelf and not-found screens look different
+from each other.
+
+### Week 3 evidence files
+
+| Milestone | Evidence |
+| --- | --- |
+| A6 | `database/schema.sql`. Run `database/constraint-tests.sql` in the SQL Editor; it prints PASS/FAIL for generated ID, negative price, invalid `category_id`, NULL fields, duplicate name and blocked delete, then rolls everything back. |
+| A7 | `database/seed.sql`, `database/queries.sql`, `database/evidence/a7-query-results.md` (results recorded from the live data) |
+| A8 | `database/permissions.sql`, `database/evidence/a8-api-evidence.md` (12 redacted requests/responses using the guest key: reads return 200, PATCH/INSERT/DELETE return 401 with code 42501, price unchanged) |
+| A9/A10 | Screenshots above, plus the live-update checks in the table below |
+
 ### Week 3 checks and evidence
 
 | Check | Expected result |
@@ -243,6 +274,19 @@ categories, plus the empty Used Books & Notes category). A guest-key no-op PATCH
 PostgreSQL permission code `42501`, and a follow-up read confirmed the price was unchanged. An unknown
 numeric category ID returned no category and no products. TypeScript, Expo lint, and the ignored-env
 check pass. These checks used the Supabase JavaScript client; the Postman collection is included for
-independent classroom evidence. Week 3 UI screenshots and a short device demo still need to be captured.
-The existing `docs/screenshots/` are historical Assignment 1–5 evidence. External Unsplash images need
-network access and show the card fallback when unavailable.
+independent classroom evidence. Week 3 screenshots were captured from the Expo web build at a phone viewport. A device demo is
+recorded separately for submission. External Unsplash images need network access; when one fails to
+load, the card shows a "No image" fallback instead of breaking the layout.
+
+### Dashboard-only checks (record results here)
+
+These steps need the Supabase dashboard (owner access), which the publishable key cannot do by design:
+
+- [ ] **A6:** run `database/constraint-tests.sql` and screenshot the PASS rows.
+- [ ] **A7:** add one row manually in Table Editor (for example a 4th product in an existing category)
+  and screenshot it. Run the targeted image update at the end of `queries.sql` and paste the
+  after-value into `database/evidence/a7-query-results.md`.
+- [ ] **A9:** rename a category in Table Editor, reopen Home and confirm the new name appears with no
+  source change. Then rename it back.
+- [ ] **A10:** change one product's price, reopen its category and confirm the new price. Insert a
+  product and confirm it appears and the header count goes up. Restore or delete it afterwards.

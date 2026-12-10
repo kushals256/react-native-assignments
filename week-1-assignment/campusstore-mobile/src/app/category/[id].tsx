@@ -7,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import { colors } from '@/constants/colors';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
-import { supabase, supabaseConfigError } from '@/utils/supabase';
+import { supabase, supabaseConfigError } from '../../../utils/supabase';
 
 type GridEntry = { kind: 'product'; product: Product } | { kind: 'spacer'; id: 'grid-spacer' };
 
