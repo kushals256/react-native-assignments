@@ -248,6 +248,22 @@ The Stationery screen has 3 products. The layout-only spacer keeps the third car
 the header count (3) does not include the spacer. The empty-shelf and not-found screens look different
 from each other.
 
+### Demo video
+
+[`docs/demo/campusstore-demo.mp4`](docs/demo/campusstore-demo.mp4) (39 s, recorded with Playwright
+in Chromium at a 390 × 844 phone viewport, against live Supabase data). It shows:
+
+1. Home with live categories
+2. The search preview, then Clear
+3. Stationery's 4 products
+4. Study Gear, from its loading state to the grid
+5. The empty Used Books & Notes shelf
+6. The Explore tab
+7. `/category/999` showing "Category not found"
+8. Back to Home
+
+On web, React Native's `Alert.alert` doesn't open anything, so the ADD alert is demonstrated on a device.
+
 ### Week 3 evidence files
 
 | Milestone | Evidence |
