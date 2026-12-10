@@ -3,6 +3,10 @@
 The results of each query in `database/queries.sql`, recorded on 2026-12-10 from the live development
 project. The rows match the seed in `database/seed.sql`: 6 categories and 15 products.
 
+> **Manual Table Editor insertion:** after these results were recorded, one product was added by hand in
+> Table Editor: `29 | Sticky Note Cubes | 400 sheets | ₹85.00 | category_id 1`. Re-running the queries now
+> returns 16 products, and Stationery's count becomes 4. Screenshot: `docs/screenshots/a7-table-editor-manual-row.png`.
+
 ## 1. All categories (`order by name`)
 
 | id | name |

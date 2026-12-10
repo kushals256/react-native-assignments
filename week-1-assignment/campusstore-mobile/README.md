@@ -286,8 +286,14 @@ These steps need the Supabase dashboard (owner access), which the publishable ke
   behind (still 6 categories / 15 products) and RLS is on for both tables.
 
   <img src="docs/screenshots/a6-constraint-tests.png" width="600" />
-- [ ] **A7 (manual):** add one row in Table Editor and take a screenshot. A script insert doesn't count
-  here, because the brief asks for a manual insertion.
+- [x] **A7 manual insertion:** "Sticky Note Cubes" (400 sheets, ₹85, Stationery) was added by hand in
+  Table Editor and received generated id 29. It appears in the app after reopening Stationery. The
+  catalogue is now 16 products: Stationery has 4, and the other four stocked categories still have 3
+  each (odd counts), with Used Books & Notes empty.
+
+| Table Editor row (id 29) | Same row live in the app |
+| --- | --- |
+| <img src="docs/screenshots/a7-table-editor-manual-row.png" width="420" /> | <img src="docs/screenshots/a7-manual-row-in-app.png" width="190" /> |
 - [x] **A7 targeted update:** product 1's image was changed from `w=800` to `w=900`. Exactly one row
   changed; see `database/evidence/a7-query-results.md`.
 - [x] **A9 live category edit:** category 4 was renamed in the database, and Home showed the new name
