@@ -237,7 +237,12 @@ the route changes. A layout-only spacer keeps the last row aligned when the prod
 | Empty and unknown routes | Distinct empty-shelf and not-found views |
 | Postman guest PATCH | Denied by table privileges; stored price stays unchanged |
 
-No project credentials were available in this checkout, so database provisioning, live API requests,
-redacted Postman responses, Week 3 screenshots and device demo still need to be captured against your
-own Supabase project. The existing `docs/screenshots/` are the Assignment 1–5 evidence and remain
-historical. External Unsplash images require network access and show the card fallback when unavailable.
+The development project is provisioned and configured in the ignored local `.env`; credentials are
+not committed. Live API checks returned 6 categories and 15 products (3 products in each of 5 stocked
+categories, plus the empty Used Books & Notes category). A guest-key no-op PATCH was denied with
+PostgreSQL permission code `42501`, and a follow-up read confirmed the price was unchanged. An unknown
+numeric category ID returned no category and no products. TypeScript, Expo lint, and the ignored-env
+check pass. These checks used the Supabase JavaScript client; the Postman collection is included for
+independent classroom evidence. Week 3 UI screenshots and a short device demo still need to be captured.
+The existing `docs/screenshots/` are historical Assignment 1–5 evidence. External Unsplash images need
+network access and show the card fallback when unavailable.
