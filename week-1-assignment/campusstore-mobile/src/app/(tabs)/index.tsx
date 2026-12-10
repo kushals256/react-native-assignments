@@ -1,17 +1,51 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
 import { colors } from '@/constants/colors';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { supabase, supabaseConfigError } from '@/utils/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
 
   // Controlled search input
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [catalogueLoading, setCatalogueLoading] = useState(true);
+  const [catalogueError, setCatalogueError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCategories = async () => {
+      if (!supabase) {
+        if (active) {
+          setCatalogueError(supabaseConfigError);
+          setCatalogueLoading(false);
+        }
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('category')
+        .select('id, name, image')
+        .order('name', { ascending: true });
+
+      if (!active) return;
+      if (error) {
+        setCatalogueError(`Could not load categories: ${error.message}`);
+      } else {
+        setCategories((data ?? []).map((row) => ({ ...row, id: String(row.id) })));
+      }
+      setCatalogueLoading(false);
+    };
+
+    void loadCategories();
+    return () => { active = false; };
+  }, []);
   const trimmedQuery = searchQuery.trim();
 
   const clearSearch = () => {
@@ -82,13 +116,30 @@ export default function HomeScreen() {
           and small things that make a hostel room feel like home.
         </Text>
 
-        <View style={styles.grid}>
-          {categories.map((category) => (
-            <View key={category.id} style={styles.gridItem}>
-              <CategoryCard category={category} onPress={handleCategoryPress} />
-            </View>
-          ))}
-        </View>
+        {catalogueLoading ? (
+          <View style={styles.catalogueState}>
+            <ActivityIndicator color={colors.ink} />
+            <Text style={styles.stateText}>Loading campus categories…</Text>
+          </View>
+        ) : catalogueError ? (
+          <View style={styles.stateCard}>
+            <Text style={styles.stateTitle}>Catalogue unavailable</Text>
+            <Text style={styles.stateText}>{catalogueError}</Text>
+          </View>
+        ) : categories.length === 0 ? (
+          <View style={styles.stateCard}>
+            <Text style={styles.stateTitle}>No categories yet</Text>
+            <Text style={styles.stateText}>The CampusStore catalogue is empty right now.</Text>
+          </View>
+        ) : (
+          <View style={styles.grid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.gridItem}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
+        )}
 
         <View style={styles.noteCard}>
           <Text style={styles.noteTitle}>Exam week tip</Text>
@@ -207,6 +258,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.ink,
   },
+
+  catalogueState: { alignItems: 'center', paddingVertical: 28, gap: 8 },
+  stateCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 16, marginBottom: 18 },
+  stateTitle: { fontSize: 16, fontWeight: '800', color: colors.ink, marginBottom: 4 },
+  stateText: { fontSize: 14, color: colors.inkSoft, lineHeight: 20, textAlign: 'center' },
 
   // Category grid (2 columns using flexWrap)
   grid: {
